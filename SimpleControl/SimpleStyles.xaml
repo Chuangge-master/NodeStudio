@@ -1,0 +1,12 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary>
+            <FontFamily x:Key="iconfont">
+                pack://application:,,,/SimpleControl;component/Assets/Fonts/#iconfont
+            </FontFamily>
+        </ResourceDictionary>
+        
+        <ResourceDictionary Source="/SimpleControl;component/ButtonStyle.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+</ResourceDictionary>

@@ -1,0 +1,97 @@
+﻿<UserControl x:Class="NodeStudio.Views.NodeEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:NodeStudio.Views"
+             xmlns:nodify="clr-namespace:Nodify;assembly=Nodify"
+              xmlns:vm="clr-namespace:NodeStudio.ViewModels"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <UserControl.Resources>
+        <ControlTemplate x:Key="SquareConnector"
+                 TargetType="{x:Type nodify:NodeOutput}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{TemplateBinding Header}" Margin="0,2,5,0"/>
+                <Rectangle Width="14"
+                   Height="14"
+                   StrokeDashCap="Round"
+                   StrokeLineJoin="Round"
+                   StrokeStartLineCap="Round"
+                   StrokeEndLineCap="Round"
+                   Stroke="#54a64a"
+                   Fill="{TemplateBinding Background}"
+                   Margin="0,2,5,0"
+                   StrokeThickness="2" />
+                
+            </StackPanel>
+        </ControlTemplate>
+    </UserControl.Resources>
+    <Grid>
+        <!--节点编辑器-->
+        <nodify:NodifyEditor
+            Name="Editor"
+            Connections="{Binding Connections}"
+            ItemsSource="{Binding Nodes}"
+            DisconnectConnectorCommand="{Binding DisconnectCommand}"
+            PendingConnection="{Binding PendingConnection}">
+            <nodify:NodifyEditor.DataContext>
+                <vm:EditorVM />
+            </nodify:NodifyEditor.DataContext>
+            <!--编辑器中的节点项-->
+            <nodify:NodifyEditor.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:NodeVM}">
+                    <nodify:Node
+                        Header="{Binding Title}"
+                        Input="{Binding Inputs}"
+                        Output="{Binding Outputs}">
+
+                        <!-- 这里可以自定义节点内容 -->
+
+                        <!--输入连接点-->
+                        <nodify:Node.InputConnectorTemplate>
+                            <DataTemplate DataType="{x:Type vm:ConnectorVM}">
+                                <nodify:NodeInput
+                                    Anchor="{Binding Anchor, Mode=OneWayToSource}"
+                                    Header="{Binding Title}"
+                                    IsConnected="{Binding IsConnected}" />
+                            </DataTemplate>
+                        </nodify:Node.InputConnectorTemplate>
+                        <!--输出连接点-->
+                        <nodify:Node.OutputConnectorTemplate>
+                            <DataTemplate DataType="{x:Type vm:ConnectorVM}">
+                                <nodify:NodeOutput
+                                    Anchor="{Binding Anchor, Mode=OneWayToSource}"
+                                    Header="{Binding Title}"
+                                    IsConnected="{Binding IsConnected}"
+                                    Template="{StaticResource SquareConnector}">
+                                </nodify:NodeOutput>
+                            </DataTemplate>
+                        </nodify:Node.OutputConnectorTemplate>
+                    </nodify:Node>
+                </DataTemplate>
+            </nodify:NodifyEditor.ItemTemplate>
+            <!--连接线-->
+            <nodify:NodifyEditor.ConnectionTemplate>
+                <DataTemplate DataType="{x:Type vm:ConnectionVM}">
+                    <nodify:Connection Source="{Binding Source.Anchor}" Target="{Binding Target.Anchor}" />
+                </DataTemplate>
+            </nodify:NodifyEditor.ConnectionTemplate>
+            <!--预览连接线-->
+            <nodify:NodifyEditor.PendingConnectionTemplate>
+                <DataTemplate DataType="{x:Type vm:PendingConnectionVM}">
+                    <nodify:PendingConnection
+                         AllowOnlyConnectors="True"
+                         CompletedCommand="{Binding FinishCommand}"
+                         StartedCommand="{Binding StartCommand}" />
+                </DataTemplate>
+            </nodify:NodifyEditor.PendingConnectionTemplate>
+            <!--节点容器-->
+            <nodify:NodifyEditor.ItemContainerStyle>
+                <Style TargetType="{x:Type nodify:ItemContainer}">
+                    <Setter Property="Location" Value="{Binding Location}" />
+                </Style>
+            </nodify:NodifyEditor.ItemContainerStyle>
+        </nodify:NodifyEditor>
+    </Grid>
+</UserControl>
